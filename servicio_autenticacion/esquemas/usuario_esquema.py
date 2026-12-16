@@ -6,15 +6,13 @@ class RegistroRequest(BaseModel):
     email: EmailStr
     nombre: str = Field(..., min_length=3, max_length=100)
     contraseña: str = Field(..., min_length=8, max_length=100)
-    rol: str = Field(default="usuario", pattern="^(usuario|medico|recepcionista|admin)$")
     
     class Config:
         json_schema_extra = {
             "example": {
                 "email": "usuario@clinica.com",
                 "nombre": "Juan Pérez",
-                "contraseña": "MiContraseña@2024",
-                "rol": "usuario"
+                "contraseña": "MiContraseña@2024"
             }
         }
 

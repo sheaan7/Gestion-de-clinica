@@ -1,12 +1,21 @@
-# Sistema de Gestión Clínica - Arquitectura Microservicios
+<img src="docs/logo.svg" width="96" height="96" alt="">
 
-Sistema integral de gestión clínica basado en Programación Orientada a Objetos (POO) y arquitectura de microservicios. Diseñado para clínicas pequeñas y medianas con capacidad de escalar a grandes volúmenes.
+# Gestión de Clínica
 
-**Stack Tecnológico:**
-- Backend: Python 3.12 + FastAPI
-- Frontend: HTML5 + CSS3 + JavaScript Vanilla + Bootstrap 5
-- Base de datos: MySQL 8.0
-- Orquestación: Docker + Docker Compose
+Aplicación web para organizar una clínica pequeña: pacientes, médicos, citas e historiales en un mismo lugar.
+
+![Inicio con datos ficticios](docs/captura.webp)
+
+**Qué resuelve**
+
+- Reúne pacientes, médicos y citas en una sola agenda.
+- Evita dar dos citas a un médico a la misma hora.
+- Guarda el historial clínico de cada paciente.
+- Se puede usar en modo claro u oscuro.
+
+**Tecnología:** JavaScript, Bootstrap 5, FastAPI, MySQL 8 y Docker Compose.
+
+> Proyecto de práctica, pendiente de una revisión de seguridad. No lo uses con datos reales de pacientes.
 
 ## Tabla de Contenidos
 
@@ -30,8 +39,8 @@ Sistema integral de gestión clínica basado en Programación Orientada a Objeto
 ### Pasos
 
 ```bash
-git clone <repo-url>
-cd Proyecto_fina_POO
+git clone https://github.com/sheaan7/Gestion-de-clinica.git
+cd Gestion-de-clinica
 cp .env.example .env
 docker-compose up --build
 ```
@@ -39,14 +48,28 @@ docker-compose up --build
 **URLs de acceso:**
 - Frontend: http://localhost:3000
 - API Gateway: http://localhost:8000
-- PHPMyAdmin: http://localhost:8080 (root / root123)
+- phpMyAdmin: http://localhost:8080 (root / root123)
+
+Crea tu cuenta desde **Registrarse**. Las cuentas nuevas siempre tienen el rol `usuario`.
+
+### Límites conocidos
+
+- La API todavía no separa permisos por rol: cualquier cuenta puede consultar y modificar datos.
+- Los servicios internos publican sus puertos sin autenticación propia. Expón solo el gateway.
+
+### Pruebas
+
+```bash
+pip install -r servicio_autenticacion/requirements.txt pytest
+python -m pytest servicio_autenticacion/pruebas
+```
 
 ---
 
 ## Estructura del Proyecto
 
 ```
-Proyecto_fina_POO/
+Gestion-de-clinica/
 ├── gateway_api/                    # Gateway centralizado
 │   ├── main.py
 │   ├── config/configuracion.py
@@ -70,10 +93,10 @@ Proyecto_fina_POO/
 ├── frontend_web/                   # Single Page Application
 │   ├── index.html
 │   ├── js/app.js
-│   ├── js/auth.js
+│   ├── js/autenticacion.js
 │   ├── js/router.js
-│   ├── js/api.js
-│   ├── js/modulos/
+│   ├── js/api-cliente.js
+│   ├── js/vistas/
 │   └── css/estilos.css
 │
 ├── docker-compose.yml
@@ -601,8 +624,8 @@ sudo usermod -aG docker $USER
 
 2. **Clonar repositorio:**
 ```bash
-git clone <repo-url>
-cd Proyecto_fina_POO
+git clone https://github.com/sheaan7/Gestion-de-clinica.git
+cd Gestion-de-clinica
 ```
 
 3. **Configurar variables:**
@@ -731,12 +754,6 @@ docker-compose up -d --scale servicio_pacientes=3
 
 ---
 
-## Licencia
-
-MIT - Ver LICENSE
-
----
-
 
 **Versión:** 2.0.0  
-**Autor:** Jean Pierre Pérez Gomez
+**Autor:** Shean

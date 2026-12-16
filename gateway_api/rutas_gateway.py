@@ -151,6 +151,24 @@ async def crear_medico(request_body: dict, authorization: str = Header(None)):
     await cliente.cerrar()
     return resultado
 
+@router.put("/medicos/{medico_id}")
+async def actualizar_medico(medico_id: str, request_body: dict, authorization: str = Header(None)):
+    usuario = obtener_usuario_actual(authorization)
+    cliente = ClienteHTTP(configuracion.servicio_medicos_url)
+    headers = {"Authorization": authorization} if authorization else {}
+    resultado = await cliente.put(f"/medicos/{medico_id}", request_body, headers)
+    await cliente.cerrar()
+    return resultado
+
+@router.delete("/medicos/{medico_id}")
+async def eliminar_medico(medico_id: str, authorization: str = Header(None)):
+    usuario = obtener_usuario_actual(authorization)
+    cliente = ClienteHTTP(configuracion.servicio_medicos_url)
+    headers = {"Authorization": authorization} if authorization else {}
+    resultado = await cliente.delete(f"/medicos/{medico_id}", headers)
+    await cliente.cerrar()
+    return resultado
+
 @router.get("/citas")
 async def listar_citas(authorization: str = Header(None)):
     usuario = obtener_usuario_actual(authorization)
@@ -166,6 +184,15 @@ async def crear_cita(request_body: dict, authorization: str = Header(None)):
     cliente = ClienteHTTP(configuracion.servicio_citas_url)
     headers = {"Authorization": authorization} if authorization else {}
     resultado = await cliente.post("/citas", request_body, headers)
+    await cliente.cerrar()
+    return resultado
+
+@router.patch("/citas/{cita_id}/cancelar")
+async def cancelar_cita(cita_id: str, request_body: dict, authorization: str = Header(None)):
+    usuario = obtener_usuario_actual(authorization)
+    cliente = ClienteHTTP(configuracion.servicio_citas_url)
+    headers = {"Authorization": authorization} if authorization else {}
+    resultado = await cliente.patch(f"/citas/{cita_id}/cancelar", request_body, headers)
     await cliente.cerrar()
     return resultado
 

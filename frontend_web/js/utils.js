@@ -1,4 +1,9 @@
 export class Utils {
+    static escapar(valor) {
+        const entidades = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+        return String(valor).replace(/[&<>"']/g, (caracter) => entidades[caracter]);
+    }
+
     static mostrarExito(mensaje) {
         this.mostrarAlerta(mensaje, 'success');
     }
@@ -11,7 +16,7 @@ export class Utils {
         const alertaDiv = document.createElement('div');
         alertaDiv.className = `alert alert-${tipo} alert-dismissible fade show`;
         alertaDiv.innerHTML = `
-            ${mensaje}
+            ${this.escapar(mensaje)}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         `;
         

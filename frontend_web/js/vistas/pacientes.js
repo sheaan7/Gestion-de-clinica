@@ -1,4 +1,5 @@
 import { ClienteAPI } from '../api-cliente.js';
+import { Utils } from '../utils.js';
 
 export class Pacientes {
     constructor() {
@@ -9,7 +10,7 @@ export class Pacientes {
         return `
             <div class="main-content">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2>Pacientes</h2>
+                    <h1 class="h2">Pacientes</h1>
                     <button class="btn btn-success" id="btn-nuevo-paciente">+ Nuevo paciente</button>
                 </div>
 
@@ -115,12 +116,12 @@ export class Pacientes {
             }
             tabla.innerHTML = lista.map(p => `
                 <tr>
-                    <td>${p.numero_identidad || '-'}</td>
-                    <td>${p.nombre || '-'}</td>
-                    <td>${p.email || '-'}</td>
+                    <td>${Utils.escapar(p.numero_identidad || '-')}</td>
+                    <td>${Utils.escapar(p.nombre || '-')}</td>
+                    <td>${Utils.escapar(p.email || '-')}</td>
                     <td>
-                        <button class="btn btn-sm btn-outline-primary me-1" data-editar-paciente='${JSON.stringify(p)}'>Editar</button>
-                        <button class="btn btn-sm btn-outline-danger" data-eliminar-paciente="${p.id || p.paciente_id}">Eliminar</button>
+                        <button class="btn btn-sm btn-outline-primary me-1" data-editar-paciente="${Utils.escapar(JSON.stringify(p))}">Editar</button>
+                        <button class="btn btn-sm btn-outline-danger" data-eliminar-paciente="${Utils.escapar(p.id || p.paciente_id)}">Eliminar</button>
                     </td>
                 </tr>`).join('');
 
