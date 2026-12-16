@@ -1,41 +1,18 @@
 @media (max-width: 768px) {
-    .sidebar {
+    .barra {
+        padding: 0.7rem 1rem;
+    }
+
+    .barra nav {
+        order: 3;
         width: 100%;
-        height: auto;
-        position: relative;
-        top: 0;
     }
 
     .main-content {
-        margin-left: 0;
-        padding: 15px;
+        padding: 1.5rem 1rem;
     }
 
     .dashboard-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .table {
-        font-size: 0.85rem;
-    }
-
-    .sidebar a {
-        display: inline-block;
-        margin-right: 5px;
-    }
-}
-
-@media (max-width: 480px) {
-    .navbar-brand {
-        font-size: 1.1rem;
-    }
-
-    .card {
-        margin-bottom: 10px;
-    }
-
-    .btn {
-        padding: 0.4rem 0.6rem;
-        font-size: 0.85rem;
+        grid-template-columns: 1fr 1fr;
     }
 }

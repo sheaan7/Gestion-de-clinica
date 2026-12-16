@@ -41,6 +41,10 @@ export class ClienteAPI {
         return this.peticion('PUT', ruta, datos);
     }
 
+    patch(ruta, datos) {
+        return this.peticion('PATCH', ruta, datos);
+    }
+
     delete(ruta) {
         return this.peticion('DELETE', ruta);
     }

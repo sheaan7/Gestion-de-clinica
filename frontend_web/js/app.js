@@ -10,6 +10,7 @@ class App {
     }
 
     inicializar() {
+        document.body.classList.toggle('dark-mode', localStorage.getItem('tema') === 'oscuro');
         this.autenticacion.verificarSesion();
         this.configurarEventos();
         this.router.navegar(this.router.obtenerRutaActual());
@@ -26,17 +27,9 @@ class App {
                 const ruta = e.target.dataset.nav;
                 this.router.navegar(ruta);
             }
+            if (e.target.matches('#btn-tema')) this.cambiarTema();
+            if (e.target.matches('#btn-salir')) this.autenticacion.cerrarSesion();
         });
-
-        const btnTema = document.querySelector('#btn-tema');
-        if (btnTema) {
-            btnTema.addEventListener('click', () => this.cambiarTema());
-        }
-
-        const btnSalir = document.querySelector('#btn-salir');
-        if (btnSalir) {
-            btnSalir.addEventListener('click', () => this.autenticacion.cerrarSesion());
-        }
     }
 
     cambiarTema() {

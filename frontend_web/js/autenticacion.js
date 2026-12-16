@@ -16,7 +16,8 @@ export class Autenticacion {
 
             if (respuesta.exito) {
                 localStorage.setItem('token', respuesta.datos.token_acceso);
-                localStorage.setItem('usuario', JSON.stringify(respuesta.datos.usuario));
+                const { nombre, email: correo, rol } = respuesta.datos;
+                localStorage.setItem('usuario', JSON.stringify({ nombre, email: correo, rol }));
                 this.token = respuesta.datos.token_acceso;
                 window.location.hash = '/dashboard';
             } else {

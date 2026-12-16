@@ -30,6 +30,14 @@ class ClienteHTTP:
         except Exception as e:
             return {"exito": False, "error": str(e)}
     
+    async def patch(self, ruta: str, datos: Dict, headers: Optional[Dict] = None) -> Dict[str, Any]:
+        try:
+            url = f"{self.url_base}{ruta}"
+            respuesta = await self.cliente.patch(url, json=datos, headers=headers)
+            return respuesta.json()
+        except Exception as e:
+            return {"exito": False, "error": str(e)}
+    
     async def delete(self, ruta: str, headers: Optional[Dict] = None) -> Dict[str, Any]:
         try:
             url = f"{self.url_base}{ruta}"
