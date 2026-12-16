@@ -37,7 +37,7 @@ class ServicioAutenticacion:
             email=datos_registro.email,
             nombre=datos_registro.nombre,
             contraseña_hash=hash_contraseña(datos_registro.contraseña),
-            rol=datos_registro.rol,
+            rol="usuario",
             verificado=True
         )
         

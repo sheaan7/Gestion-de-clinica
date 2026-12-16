@@ -1,4 +1,6 @@
 import { ClienteAPI } from '../api-cliente.js';
+import { Utils } from '../utils.js';
+import { cargarPersonas, llenarSelector } from '../personas.js';
 
 export class Citas {
     constructor() {
@@ -9,7 +11,7 @@ export class Citas {
         return `
             <div class="main-content">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2>Citas</h2>
+                    <h1 class="h2">Citas</h1>
                     <button class="btn btn-success" id="btn-nueva-cita">+ Nueva cita</button>
                 </div>
 
@@ -19,10 +21,14 @@ export class Citas {
                         <form id="formulario-cita">
                             <div class="row g-2">
                                 <div class="col-md-6">
-                                    <input type="text" class="form-control" id="cita-paciente-id" placeholder="ID del paciente" required>
+                                    <select class="form-select" id="cita-paciente-id" aria-label="Paciente" required>
+                                        <option value="">Paciente</option>
+                                    </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <input type="text" class="form-control" id="cita-medico-id" placeholder="ID del médico" required>
+                                    <select class="form-select" id="cita-medico-id" aria-label="Médico" required>
+                                        <option value="">Médico</option>
+                                    </select>
                                 </div>
                                 <div class="col-md-4">
                                     <input type="date" class="form-control" id="cita-fecha" required>
@@ -63,6 +69,9 @@ export class Citas {
         document.getElementById('btn-nueva-cita').addEventListener('click', () => this.mostrarFormulario());
         document.getElementById('btn-cancelar-cita').addEventListener('click', () => this.ocultarFormulario());
         document.getElementById('formulario-cita').addEventListener('submit', (e) => { e.preventDefault(); this.guardar(); });
+        this.personas = await cargarPersonas(this.cliente).catch(() => ({ pacientes: new Map(), medicos: new Map() }));
+        llenarSelector('cita-paciente-id', this.personas.pacientes);
+        llenarSelector('cita-medico-id', this.personas.medicos);
         await this.cargarLista();
     }
 
@@ -88,7 +97,7 @@ export class Citas {
         const errorEl = document.getElementById('cita-error');
         try {
             const resp = await this.cliente.post('/citas', datos);
-            if (resp.exito || resp.id || resp.cita_id || resp.datos) {
+            if (resp.cita) {
                 this.ocultarFormulario();
                 await this.cargarLista();
             } else {
@@ -113,28 +122,28 @@ export class Citas {
             }
             tabla.innerHTML = lista.map(c => `
                 <tr>
-                    <td>${c.fecha_cita || c.fecha || '-'}</td>
-                    <td>${c.hora_inicio || c.hora || '-'}</td>
-                    <td>${c.paciente_nombre || c.paciente_id || '-'}</td>
-                    <td>${c.medico_nombre || c.medico_id || '-'}</td>
-                    <td>${c.motivo || '-'}</td>
-                    <td>${c.estado || 'pendiente'}</td>
+                    <td>${Utils.escapar(c.fecha_cita || c.fecha || '-')}</td>
+                    <td>${Utils.escapar(c.hora_inicio || c.hora || '-')}</td>
+                    <td>${Utils.escapar(this.personas.pacientes.get(c.paciente_id) || c.paciente_id || '-')}</td>
+                    <td>${Utils.escapar(this.personas.medicos.get(c.medico_id) || c.medico_id || '-')}</td>
+                    <td>${Utils.escapar(c.motivo || '-')}</td>
+                    <td>${Utils.escapar(c.estado || 'pendiente')}</td>
                     <td>
-                        <button class="btn btn-sm btn-outline-danger" data-eliminar-cita="${c.id || c.cita_id}">Eliminar</button>
+                        ${c.estado === 'cancelada' ? '' : `<button class="btn btn-sm btn-outline-danger" data-cancelar-cita="${Utils.escapar(c.id)}">Cancelar</button>`}
                     </td>
                 </tr>`).join('');
 
-            tabla.querySelectorAll('[data-eliminar-cita]').forEach(btn => {
-                btn.addEventListener('click', () => this.eliminar(btn.dataset.eliminarCita));
+            tabla.querySelectorAll('[data-cancelar-cita]').forEach(btn => {
+                btn.addEventListener('click', () => this.cancelar(btn.dataset.cancelarCita));
             });
         } catch {
             tabla.innerHTML = '<tr><td colspan="7" class="text-danger">Error al cargar citas</td></tr>';
         }
     }
 
-    async eliminar(id) {
-        if (!confirm('¿Eliminar esta cita?')) return;
-        await this.cliente.delete(`/citas/${id}`);
+    async cancelar(id) {
+        if (!confirm('¿Cancelar esta cita?')) return;
+        await this.cliente.patch(`/citas/${id}/cancelar`, { razon_cancelacion: 'Cancelada desde la agenda' });
         await this.cargarLista();
     }
 }

@@ -1,4 +1,6 @@
 import { ClienteAPI } from '../api-cliente.js';
+import { Utils } from '../utils.js';
+import { cargarPersonas, llenarSelector } from '../personas.js';
 
 export class Historiales {
     constructor() {
@@ -9,14 +11,16 @@ export class Historiales {
         return `
             <div class="main-content">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2>Historiales</h2>
+                    <h1 class="h2">Historiales</h1>
                     <button class="btn btn-success" id="btn-nuevo-historial">+ Nuevo historial</button>
                 </div>
 
                 <div class="card mb-3">
                     <div class="card-body">
                         <form id="form-buscar-historial" class="d-flex gap-2">
-                            <input type="text" class="form-control" id="historial-paciente-id" placeholder="ID del paciente" required>
+                            <select class="form-select" id="historial-paciente-id" aria-label="Elige un paciente" required>
+                                        <option value="">Elige un paciente</option>
+                                    </select>
                             <button type="submit" class="btn btn-primary">Buscar</button>
                         </form>
                     </div>
@@ -28,10 +32,14 @@ export class Historiales {
                         <form id="formulario-historial">
                             <div class="row g-2">
                                 <div class="col-md-6">
-                                    <input type="text" class="form-control" id="h-paciente-id" placeholder="ID del paciente" required>
+                                    <select class="form-select" id="h-paciente-id" aria-label="Paciente" required>
+                                        <option value="">Paciente</option>
+                                    </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <input type="text" class="form-control" id="h-medico-id" placeholder="ID del médico" required>
+                                    <select class="form-select" id="h-medico-id" aria-label="Médico" required>
+                                        <option value="">Médico</option>
+                                    </select>
                                 </div>
                                 <div class="col-12">
                                     <textarea class="form-control" id="h-diagnostico" rows="2" placeholder="Diagnóstico" required></textarea>
@@ -67,7 +75,7 @@ export class Historiales {
                 </div>
 
                 <div id="historiales-container">
-                    <p class="text-muted">Ingresa el ID de un paciente para ver sus historiales.</p>
+                    <p class="text-muted">Elige un paciente para ver sus historiales.</p>
                 </div>
             </div>`;
     }
@@ -81,6 +89,14 @@ export class Historiales {
             const id = document.getElementById('historial-paciente-id').value.trim();
             if (id) this.cargarPorPaciente(id);
         });
+        try {
+            const { pacientes, medicos } = await cargarPersonas(this.cliente);
+            llenarSelector('historial-paciente-id', pacientes);
+            llenarSelector('h-paciente-id', pacientes);
+            llenarSelector('h-medico-id', medicos);
+        } catch {
+            Utils.mostrarError('No se pudieron cargar pacientes y médicos');
+        }
     }
 
     mostrarFormulario() {
@@ -140,14 +156,14 @@ export class Historiales {
                     <div class="card mb-2">
                         <div class="card-body">
                             <div class="d-flex justify-content-between">
-                                <span class="badge bg-secondary">${h.estado_paciente || 'estable'}</span>
-                                <small class="text-muted">${h.fecha_registro || h.fecha_creacion || ''}</small>
+                                <span class="badge bg-secondary">${Utils.escapar(h.estado_paciente || 'estable')}</span>
+                                <small class="text-muted">${Utils.escapar(h.fecha_registro || h.fecha_creacion || '')}</small>
                             </div>
-                            <p class="mb-1 mt-2"><strong>Diagnóstico:</strong> ${h.diagnostico || '-'}</p>
-                            <p class="mb-1"><strong>Tratamiento:</strong> ${h.tratamiento || '-'}</p>
-                            ${h.medicamentos_prescritos ? `<p class="mb-1"><strong>Medicamentos:</strong> ${h.medicamentos_prescritos}</p>` : ''}
-                            ${h.observaciones ? `<p class="mb-1"><strong>Observaciones:</strong> ${h.observaciones}</p>` : ''}
-                            ${h.proxima_cita_recomendada ? `<p class="mb-0"><strong>Próxima cita:</strong> ${h.proxima_cita_recomendada}</p>` : ''}
+                            <p class="mb-1 mt-2"><strong>Diagnóstico:</strong> ${Utils.escapar(h.diagnostico || '-')}</p>
+                            <p class="mb-1"><strong>Tratamiento:</strong> ${Utils.escapar(h.tratamiento || '-')}</p>
+                            ${h.medicamentos_prescritos ? `<p class="mb-1"><strong>Medicamentos:</strong> ${Utils.escapar(h.medicamentos_prescritos)}</p>` : ''}
+                            ${h.observaciones ? `<p class="mb-1"><strong>Observaciones:</strong> ${Utils.escapar(h.observaciones)}</p>` : ''}
+                            ${h.proxima_cita_recomendada ? `<p class="mb-0"><strong>Próxima cita:</strong> ${Utils.escapar(h.proxima_cita_recomendada)}</p>` : ''}
                         </div>
                     </div>`).join('');
         } catch {

@@ -14,7 +14,8 @@ export class Login {
                     <div class="col-md-6">
                         <div class="card">
                             <div class="card-header text-center">
-                                <h3>${this.modoRegistro ? 'Registrarse' : 'Iniciar Sesión'}</h3>
+                                <img src="logo.svg" width="64" height="64" alt="">
+                                <h1 class="h3">${this.modoRegistro ? 'Registrarse' : 'Iniciar sesión'}</h1>
                             </div>
                             <div class="card-body">
                                 ${this.modoRegistro ? this.formularioRegistro() : this.formularioLogin()}
@@ -106,7 +107,7 @@ export class Login {
             return;
         }
 
-        const resultado = await this.autenticacion.registro({ email, nombre, contraseña, rol: 'usuario' });
+        const resultado = await this.autenticacion.registro({ email, nombre, contraseña });
         if (resultado) {
             this.modoRegistro = false;
             document.querySelector('.container').innerHTML = this.render();

@@ -1,4 +1,6 @@
 import { ClienteAPI } from '../api-cliente.js';
+import { Utils } from '../utils.js';
+import { cargarPersonas } from '../personas.js';
 
 export class Dashboard {
     constructor() {
@@ -8,7 +10,7 @@ export class Dashboard {
     render() {
         return `
             <div class="main-content">
-                <h2>Dashboard</h2>
+                <h1 class="h2">Inicio</h1>
                 <p id="bienvenida-dashboard">Bienvenido al sistema de gestión clínica</p>
 
                 <div class="dashboard-grid">
@@ -23,10 +25,6 @@ export class Dashboard {
                     <div class="stat-card">
                         <p>Citas</p>
                         <h3 id="stat-citas">--</h3>
-                    </div>
-                    <div class="stat-card">
-                        <p>Usuarios</p>
-                        <h3 id="stat-usuarios">--</h3>
                     </div>
                 </div>
 
@@ -94,8 +92,7 @@ export class Dashboard {
         const endpoints = {
             pacientes: '/pacientes',
             medicos: '/medicos',
-            citas: '/citas',
-            usuarios: '/usuarios'
+            citas: '/citas'
         };
 
         const resultados = await Promise.allSettled(
@@ -118,6 +115,7 @@ export class Dashboard {
         const indiceCitas = Object.keys(endpoints).indexOf('citas');
         const resultadoCitas = resultados[indiceCitas];
         if (resultadoCitas?.status === 'fulfilled') {
+            this.personas = await cargarPersonas(this.cliente).catch(() => null);
             this.renderActividadReciente(resultadoCitas.value);
         } else {
             this.renderActividadReciente(null);
@@ -187,17 +185,17 @@ export class Dashboard {
 
         tabla.innerHTML = recientes.map((cita) => {
             const fecha = cita.fecha || cita.fecha_cita || cita.fecha_creacion || '-';
-            const hora = cita.hora || '-';
-            const paciente = cita.paciente_nombre || cita.paciente_id || '-';
-            const medico = cita.medico_nombre || cita.medico_id || '-';
+            const hora = cita.hora_inicio || '-';
+            const paciente = this.personas?.pacientes.get(cita.paciente_id) || cita.paciente_id || '-';
+            const medico = this.personas?.medicos.get(cita.medico_id) || cita.medico_id || '-';
             const estado = cita.estado || 'pendiente';
             return `
                 <tr>
-                    <td>${fecha}</td>
-                    <td>${hora}</td>
-                    <td>${paciente}</td>
-                    <td>${medico}</td>
-                    <td>${estado}</td>
+                    <td>${Utils.escapar(fecha)}</td>
+                    <td>${Utils.escapar(hora)}</td>
+                    <td>${Utils.escapar(paciente)}</td>
+                    <td>${Utils.escapar(medico)}</td>
+                    <td>${Utils.escapar(estado)}</td>
                 </tr>
             `;
         }).join('');
